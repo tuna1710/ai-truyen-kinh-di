@@ -37,6 +37,29 @@ MODEL_CHOICES = [
 ]
 
 
+def seed_examples_if_empty() -> None:
+    """Nếu thư mục con trong ./data/ đang trống, tự động copy file mẫu từ ./examples/ sang."""
+    examples_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "examples")
+    if not os.path.isdir(examples_root):
+        return
+
+    dirs = ensure_data_dirs()
+    for sub in ("style_samples", "lorebook", "folklore"):
+        src_dir = os.path.join(examples_root, sub)
+        dst_dir = dirs.get(sub)
+        if not dst_dir or not os.path.isdir(src_dir):
+            continue
+        existing = [
+            f for f in os.listdir(dst_dir)
+            if not f.startswith(".") and os.path.isfile(os.path.join(dst_dir, f))
+        ]
+        if not existing:
+            for fname in os.listdir(src_dir):
+                src_file = os.path.join(src_dir, fname)
+                if os.path.isfile(src_file):
+                    shutil.copy2(src_file, os.path.join(dst_dir, fname))
+
+
 def _get_lore_names() -> List[str]:
     return [item["name"] for item in list_lore_entries()]
 
@@ -162,6 +185,7 @@ def run_compose(
 
 
 def build_ui() -> gr.Blocks:
+    seed_examples_if_empty()
     model_options = list(MODEL_CHOICES)
     if DEFAULT_MODEL not in model_options:
         model_options.insert(0, DEFAULT_MODEL)
@@ -438,4 +462,10 @@ def build_ui() -> gr.Blocks:
 
 if __name__ == "__main__":
     app = build_ui()
-    app.launch(share=True, debug=True)
+    raw_auth = os.getenv("GRADIO_AUTH", "").strip()
+    auth_arg = None
+    if ":" in raw_auth:
+        user, password = raw_auth.split(":", 1)
+        if user and password:
+            auth_arg = (user, password)
+    app.launch(share=True, debug=True, auth=auth_arg)

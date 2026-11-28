@@ -39,6 +39,8 @@ def chat_completion(
         "options": {
             "temperature": float(temperature),
             "top_p": 0.85,
+            "top_k": 40,
+            "repeat_penalty": 1.15,
             "num_ctx": int(num_ctx),
         },
     }
@@ -75,6 +77,7 @@ def get_embedding(text: str, embed_model: str = "bge-m3") -> Optional[List[float
     payload = {
         "model": embed_model,
         "input": text,
+        "keep_alive": 0,
     }
 
     try:

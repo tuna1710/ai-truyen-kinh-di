@@ -92,6 +92,18 @@ def export_story(story_text: str, author: str = "Xưởng Truyện Kinh Dị AI"
     book.set_language("vi")
     book.add_author(author)
 
+    style_css = epub.EpubItem(
+        uid="style_nav",
+        file_name="style/nav.css",
+        media_type="text/css",
+        content=(
+            "body { font-family: serif; line-height: 1.65; margin: 1.2em; }\n"
+            "h1 { font-family: serif; text-align: center; margin-bottom: 1.2em; }\n"
+            "p { text-indent: 1.2em; margin: 0.6em 0; }\n"
+        ),
+    )
+    book.add_item(style_css)
+
     html_paragraphs = "\n".join(
         f"<p>{html.escape(p)}</p>" for p in paragraphs
     )
@@ -100,10 +112,15 @@ def export_story(story_text: str, author: str = "Xưởng Truyện Kinh Dị AI"
         file_name="chap_01.xhtml",
         lang="vi",
     )
+    chapter.add_item(style_css)
     chapter.content = (
+        f"<?xml version='1.0' encoding='utf-8'?>\n"
         f"<!DOCTYPE html>"
         f"<html xmlns='http://www.w3.org/1999/xhtml' xml:lang='vi'>"
-        f"<head><meta charset='utf-8'/><title>{html.escape(title)}</title></head>"
+        f"<head><meta charset='utf-8'/>"
+        f"<title>{html.escape(title)}</title>"
+        f"<link rel='stylesheet' type='text/css' href='style/nav.css'/>"
+        f"</head>"
         f"<body><h1>{html.escape(title)}</h1>{html_paragraphs}</body>"
         f"</html>"
     )

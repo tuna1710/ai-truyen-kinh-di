@@ -63,6 +63,62 @@ class TestHorrorStudioV2(unittest.TestCase):
         self.assertTrue(paths[1].endswith(".docx"))
         self.assertTrue(paths[2].endswith(".epub"))
 
+        import zipfile
+        with zipfile.ZipFile(paths[2], "r") as zf:
+            names = zf.namelist()
+            css_files = [n for n in names if n.endswith("nav.css")]
+            self.assertTrue(css_files, "EPUB should include nav.css")
+            css_content = zf.read(css_files[0]).decode("utf-8")
+            self.assertIn("font-family: serif;", css_content)
+            chap_files = [n for n in names if n.endswith("chap_01.xhtml")]
+            self.assertTrue(chap_files)
+            chap_content = zf.read(chap_files[0]).decode("utf-8")
+            self.assertIn("utf-8", chap_content.lower())
+
+    def test_llm_client_vram_and_anti_repetition(self):
+        from unittest.mock import MagicMock, patch
+        import llm_client
+
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {"message": {"content": "ok"}, "embeddings": [[0.1, 0.2]]}
+        mock_resp.raise_for_status.return_value = None
+
+        with patch("llm_client.requests.post", return_value=mock_resp) as mock_post:
+            llm_client.chat_completion("hello", "gemma4:12b")
+            chat_payload = mock_post.call_args.kwargs["json"]
+            self.assertEqual(chat_payload["options"]["repeat_penalty"], 1.15)
+            self.assertEqual(chat_payload["options"]["top_k"], 40)
+
+            llm_client.get_embedding("test", "bge-m3")
+            embed_payload = mock_post.call_args.kwargs["json"]
+            self.assertEqual(embed_payload["keep_alive"], 0)
+
+    def test_autosave_and_seed_examples(self):
+        import sys
+        from unittest.mock import MagicMock
+
+        if "gradio" not in sys.modules:
+            sys.modules["gradio"] = MagicMock()
+
+        import app
+        import knowledge_base as kb
+        import story_engine
+
+        kb.ensure_data_dirs()
+        app.seed_examples_if_empty()
+
+        self.assertTrue(len(kb.list_lore_entries()) >= 1)
+        self.assertTrue(len(kb.list_folklore_files()) >= 1)
+        self.assertNotIn("Chưa có văn mẫu riêng", kb.load_style_samples())
+
+        story_engine._autosave_draft(["Hồi 1: Tiếng bước chân.", "Hồi 2: Cánh cửa hé mở."])
+        autosave_path = os.path.join(kb.ensure_data_dirs()["outputs"], "_autosave_last_draft.md")
+        self.assertTrue(os.path.exists(autosave_path))
+        with open(autosave_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.assertIn("Hồi 1: Tiếng bước chân.", content)
+        self.assertIn("Hồi 2: Cánh cửa hé mở.", content)
+
 
 if __name__ == "__main__":
     unittest.main()

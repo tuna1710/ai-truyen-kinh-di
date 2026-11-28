@@ -6,7 +6,12 @@ from typing import Any, Dict, Generator, List, Optional, Tuple
 import gradio as gr
 
 from exporter import export_story
-from knowledge_base import build_lore_context, load_style_samples, retrieve_folklore
+from knowledge_base import (
+    build_lore_context,
+    ensure_data_dirs,
+    load_style_samples,
+    retrieve_folklore,
+)
 from llm_client import chat_completion
 from prompts import (
     PROMPT_BRAINSTORM,
@@ -21,6 +26,19 @@ from prompts import (
 )
 
 DEFAULT_MODEL = os.getenv("MODEL_NAME", "gemma4:12b")
+
+
+def _autosave_draft(acts: List[str]) -> None:
+    """Lưu tạm bản nháp vào ./data/outputs/_autosave_last_draft.md sau mỗi hồi."""
+    if not acts:
+        return
+    try:
+        outputs_dir = ensure_data_dirs()["outputs"]
+        autosave_path = os.path.join(outputs_dir, "_autosave_last_draft.md")
+        with open(autosave_path, "w", encoding="utf-8") as f:
+            f.write("\n\n".join(acts).strip() + "\n")
+    except OSError:
+        pass
 
 
 def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
@@ -139,6 +157,7 @@ def generate_full_story(
                 act_prompt, chosen_model, temperature, SYSTEM_BASE
             )
             acts.append(act_text)
+            _autosave_draft(acts)
 
         # Bước 3.5: Critic Loop
         if enable_critic:
@@ -206,6 +225,7 @@ def generate_full_story(
                     acts[idx] = chat_completion(
                         rewrite_prompt, chosen_model, temperature, SYSTEM_BASE
                     )
+                    _autosave_draft(acts)
                     critic_md += f"\n\n✅ *Đã tự động viết lại Hồi {weakest_act} theo góp ý của Critic.*"
 
                 notes_output = f"{notes_output}\n\n---\n\n{critic_md}"
@@ -354,6 +374,7 @@ def start_interactive_story(
                 SYSTEM_BASE,
             )
             acts.append(act_text)
+            _autosave_draft(acts)
 
         acts_1_to_3 = "\n\n".join(acts)
         yield (
@@ -469,6 +490,7 @@ def continue_interactive_story(
             SYSTEM_BASE,
         )
         acts.append(act4)
+        _autosave_draft(acts)
         draft_text = "\n\n".join(acts).strip()
 
         if skip_edit:
