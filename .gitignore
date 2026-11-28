@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+data/outputs/*.md
+data/style_samples/*.txt
+data/style_samples/*.md
+!data/outputs/.gitkeep
+!data/style_samples/.gitkeep
