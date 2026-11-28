@@ -1,2 +1,5 @@
 requests
 gradio
+numpy
+python-docx
+ebooklib

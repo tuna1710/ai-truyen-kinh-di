@@ -4,8 +4,5 @@ __pycache__/
 .env
 .venv/
 venv/
-data/outputs/*.md
-data/style_samples/*.txt
-data/style_samples/*.md
-!data/outputs/.gitkeep
-!data/style_samples/.gitkeep
+data/
+!data/.gitkeep
