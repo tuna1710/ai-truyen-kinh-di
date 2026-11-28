@@ -1,0 +1,19 @@
+[GHI CHÚ KỸ THUẬT VIẾT]
+- Tác phẩm: "The Tell-Tale Heart" (Trái Tim Tố Giác) — Edgar Allan Poe (xuất bản năm 1843).
+- Bản quyền: Public Domain (Phạm vi công cộng; bản chuyển ngữ tiếng Việt phục vụ nghiên cứu văn phong).
+- Nguồn văn bản gốc: Wikisource / Ibiblio (https://en.wikisource.org/wiki/The_Tell-Tale_Heart).
+- Kỹ thuật nổi bật: Ngôi thứ nhất độc thoại dồn nén tâm lý cực độ; sử dụng câu ngắn, dấu gạch ngang ngắt nhịp thở gấp gáp; phóng đại âm thanh nhỏ nhặt (tiếng đồng hồ, tiếng tim đập dưới sàn gỗ) để đẩy nhân vật từ tự tin đến sụp đổ thần kinh.
+
+---
+
+Tôi niềm nở mời các ông cảnh sát vào nhà. Tiếng thét lúc nãy, tôi bảo, chỉ là tiếng tôi mê sảng trong giấc ngủ. Còn ông lão thì đã về quê từ hôm qua. Tôi dẫn khách đi khắp lượt trong nhà, bảo họ cứ lục soát — lục soát thật kỹ vào. Cuối cùng, tôi đưa họ vào chính căn buồng của ông lão. Tôi chỉ cho họ thấy hòm rương của cải của ông vẫn còn nguyên vẹn, không hề suy suyển. Trong cơn phấn khích của sự tự tin tuyệt đối, tôi mang ghế vào đặt giữa phòng, mời họ ngồi nghỉ cho đỡ mệt, còn chính mình, với sự liều lĩnh ngông cuồng của kẻ chiến thắng hoàn toàn, tôi đặt chiếc ghế của mình ngay trên vị trí mà bên dưới ván sàn là xác chết của nạn nhân.
+
+Các viên cảnh sát hoàn toàn bị thuyết phục. Thái độ điềm tĩnh của tôi đã đánh lừa được họ. Tôi thấy mình thư thái lạ thường. Họ ngồi đó, vừa trò chuyện thân mật về những chuyện đời thường, vừa lắng nghe tôi đáp lời vui vẻ. Nhưng chẳng bao lâu sau, tôi bỗng cảm thấy sắc mặt mình tái đi và chỉ mong sao họ sớm rời khỏi đây. Đầu tôi bắt đầu nhức buốt, trong tai dường như vang lên một tiếng u u trầm đục. Thế nhưng họ vẫn ngồi nguyên đó, vẫn tiếp tục chuyện trò.
+
+Tiếng u u ấy ngày càng rõ rệt hơn — nó cứ đều đặn kéo dài và trở nên sắc nét hơn. Tôi cố nói to hơn, nói nhanh hơn để xua đi cái cảm giác khó chịu ấy, nhưng âm thanh đó vẫn không ngừng vang lên, ngày một rành rọt — cho đến tận lúc tôi bàng hoàng nhận ra rằng thứ tiếng động kia hoàn toàn không phát ra từ bên trong tai mình.
+
+Chắc hẳn lúc ấy mặt tôi đã cắt không còn giọt máu; nhưng tôi vẫn gồng mình nói liến thoắng, giọng mỗi lúc một cao hơn. Vậy mà thứ âm thanh kia vẫn cứ lớn dần lên — tôi biết làm sao được bây giờ? Đó là một tiếng đập trầm, đục, gấp gáp — giống hệt tiếng tích tắc của một chiếc đồng hồ bọc trong lớp bông dày. Tôi thở dốc từng hồi, vậy mà các viên cảnh sát vẫn không hề nghe thấy gì. Tôi nói nhanh hơn nữa, dồn dập hơn nữa; nhưng tiếng đập vẫn dội lên mỗi lúc một nặng nề. Tôi đứng bật dậy, đi đi lại lại trên sàn nhà với những bước chân nặng trịch, vung tay khoa chân múa mép, nói những câu chuyện tầm phào bằng một giọng the thé, vậy mà âm thanh kia vẫn lấn át tất cả.
+
+Tại sao họ vẫn chưa chịu đứng dậy? Họ đang giả vờ không nghe thấy sao? Không, họ đã nghe thấy rồi! Họ đang nghi ngờ! Họ biết cả rồi! Họ đang ngồi đó để giễu cợt nỗi kinh hoàng của tôi! Bất cứ điều gì cũng còn dễ chịu hơn là sự tra tấn âm thầm này!
+
+— Đừng giả vờ nữa! — Tôi gào lên. — Tôi nhận tội! Hãy cạy ván sàn lên đi! Ngay đây này! Chính là tiếng đập của trái tim ghê tởm của lão già đó!

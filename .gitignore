@@ -4,5 +4,7 @@ __pycache__/
 .env
 .venv/
 venv/
-data/
-!data/.gitkeep
+data/outputs/
+data/folklore_index/
+data/models_gguf/
+data/lorebook/
