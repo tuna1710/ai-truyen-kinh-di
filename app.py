@@ -469,4 +469,15 @@ if __name__ == "__main__":
         if user and password:
             auth_arg = (user, password)
     share_flag = os.getenv("GRADIO_SHARE", "true").strip().lower() not in ("0", "false", "no")
-    app.launch(share=share_flag, debug=True, auth=auth_arg)
+    from knowledge_base import ensure_data_dirs
+
+    dirs = ensure_data_dirs()
+    allowed_paths = sorted(
+        {
+            os.path.abspath(dirs["outputs"]),
+            os.path.realpath(dirs["outputs"]),
+            os.path.dirname(os.path.abspath(dirs["outputs"])),
+            os.path.dirname(os.path.realpath(dirs["outputs"])),
+        }
+    )
+    app.launch(share=share_flag, debug=True, auth=auth_arg, allowed_paths=allowed_paths)
