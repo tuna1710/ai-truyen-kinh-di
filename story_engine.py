@@ -41,6 +41,15 @@ def _autosave_draft(acts: List[str]) -> None:
         pass
 
 
+def _truncate_text(text: str, max_chars: int, from_end: bool = False) -> str:
+    """Giới hạn độ dài ngữ cảnh theo ký tự để tránh tràn context window."""
+    if not text or len(text) <= max_chars:
+        return text
+    if from_end:
+        return "...\n" + text[-max_chars:]
+    return text[:max_chars] + "\n..."
+
+
 def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
     """Trích xuất và parse JSON an toàn từ phản hồi của LLM."""
     if not text:
@@ -147,10 +156,10 @@ def generate_full_story(
             )
             act_prompt = PROMPT_WRITE_ACT.format(
                 act_num=act_num,
-                outline=outline_text,
-                lore_context=lore_context,
-                folklore_context=folklore_context,
-                style_sample=style_sample,
+                outline=_truncate_text(outline_text, 2500),
+                lore_context=_truncate_text(lore_context, 1500),
+                folklore_context=_truncate_text(folklore_context, 1500),
+                style_sample=_truncate_text(style_sample, 1800),
                 previous_text=sliding_prev,
             )
             act_text = chat_completion(
@@ -172,12 +181,12 @@ def generate_full_story(
             )
             critic_prompt = PROMPT_CRITIC.format(
                 subgenre=subgenre,
-                outline=outline_text,
-                lore_context=lore_context,
+                outline=_truncate_text(outline_text, 2500),
+                lore_context=_truncate_text(lore_context, 1500),
                 labeled_draft=labeled_draft,
             )
             critic_raw = chat_completion(
-                critic_prompt, chosen_model, 0.3, SYSTEM_BASE
+                critic_prompt, chosen_model, 0.3, SYSTEM_BASE, num_ctx=16384
             )
             critic_json = _extract_json_block(critic_raw)
 
@@ -215,9 +224,9 @@ def generate_full_story(
 
                     rewrite_prompt = PROMPT_REWRITE_ACT.format(
                         act_num=weakest_act,
-                        outline=outline_text,
-                        lore_context=lore_context,
-                        style_sample=style_sample,
+                        outline=_truncate_text(outline_text, 2500),
+                        lore_context=_truncate_text(lore_context, 1500),
+                        style_sample=_truncate_text(style_sample, 1800),
                         original_act=acts[idx],
                         rewrite_instruction=rewrite_instruction,
                         surrounding_context=surrounding,
@@ -248,7 +257,11 @@ def generate_full_story(
             )
             edit_prompt = PROMPT_EDIT.format(draft_text=draft_text)
             final_story = chat_completion(
-                edit_prompt, chosen_model, max(0.3, float(temperature) - 0.15), SYSTEM_BASE
+                edit_prompt,
+                chosen_model,
+                max(0.3, float(temperature) - 0.15),
+                SYSTEM_BASE,
+                num_ctx=16384,
             )
 
         # Bước 5: Xuất đa định dạng
@@ -363,10 +376,10 @@ def start_interactive_story(
             act_text = chat_completion(
                 PROMPT_WRITE_ACT.format(
                     act_num=act_num,
-                    outline=outline_text,
-                    lore_context=lore_context,
-                    folklore_context=folklore_context,
-                    style_sample=style_sample,
+                    outline=_truncate_text(outline_text, 2500),
+                    lore_context=_truncate_text(lore_context, 1500),
+                    folklore_context=_truncate_text(folklore_context, 1500),
+                    style_sample=_truncate_text(style_sample, 1800),
                     previous_text=sliding_prev,
                 ),
                 chosen_model,
@@ -388,7 +401,7 @@ def start_interactive_story(
 
         choices_raw = chat_completion(
             PROMPT_INTERACTIVE_CHOICES.format(
-                outline=outline_text,
+                outline=_truncate_text(outline_text, 2500),
                 acts_1_to_3=acts_1_to_3[-3500:],
             ),
             chosen_model,
@@ -479,11 +492,11 @@ def continue_interactive_story(
         act4 = chat_completion(
             PROMPT_WRITE_ACT_4_BRANCH.format(
                 user_choice=user_choice,
-                outline=state.get("outline", ""),
-                lore_context=state.get("lore_context", ""),
-                folklore_context=state.get("folklore_context", ""),
-                style_sample=state.get("style_sample", ""),
-                previous_text="\n\n".join(acts)[-2500:],
+                outline=_truncate_text(state.get("outline", ""), 2500),
+                lore_context=_truncate_text(state.get("lore_context", ""), 1500),
+                folklore_context=_truncate_text(state.get("folklore_context", ""), 1500),
+                style_sample=_truncate_text(state.get("style_sample", ""), 1800),
+                previous_text="\n\n".join(acts)[-2000:],
             ),
             chosen_model,
             temperature,
@@ -508,6 +521,7 @@ def continue_interactive_story(
                 chosen_model,
                 max(0.3, float(temperature) - 0.15),
                 SYSTEM_BASE,
+                num_ctx=16384,
             )
 
         yield (

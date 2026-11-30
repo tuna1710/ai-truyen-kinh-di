@@ -15,16 +15,39 @@ def _get_ollama_base_url() -> str:
     return raw
 
 
+def _extract_ollama_error(resp: Optional[requests.Response]) -> str:
+    if resp is None:
+        return ""
+    detail = ""
+    try:
+        err_json = resp.json()
+        if isinstance(err_json, dict):
+            detail = str(err_json.get("error", "") or "")
+    except Exception:
+        detail = ""
+    if not detail:
+        detail = (resp.text or "").strip()
+    return detail
+
+
 def chat_completion(
     prompt: str,
     model_name: str,
     temperature: float = 0.8,
     system_prompt: str = "",
-    num_ctx: int = 4096,
+    num_ctx: Optional[int] = None,
 ) -> str:
-    """Gọi Ollama /api/chat với think=False và fallback lọc thẻ <think>."""
+    """Gọi Ollama /api/chat với think=False, tự động fallback khi gặp lỗi 400."""
     base_url = _get_ollama_base_url()
     chat_url = f"{base_url}/api/chat"
+
+    if num_ctx is None:
+        try:
+            resolved_ctx = int(os.getenv("OLLAMA_NUM_CTX", "8192"))
+        except ValueError:
+            resolved_ctx = 8192
+    else:
+        resolved_ctx = int(num_ctx)
 
     messages = []
     if system_prompt:
@@ -41,15 +64,32 @@ def chat_completion(
             "top_p": 0.85,
             "top_k": 40,
             "repeat_penalty": 1.15,
-            "num_ctx": int(num_ctx),
+            "num_ctx": resolved_ctx,
         },
     }
 
     try:
         resp = requests.post(chat_url, json=payload, timeout=1200)
-        if resp.status_code == 400 and "think" in payload:
-            fallback_payload = {k: v for k, v in payload.items() if k != "think"}
-            resp = requests.post(chat_url, json=fallback_payload, timeout=1200)
+        for _ in range(2):
+            if resp.status_code != 400:
+                break
+            err_detail = _extract_ollama_error(resp).lower()
+            cur_ctx = payload["options"]["num_ctx"]
+            if "context length" in err_detail and cur_ctx < 16384:
+                payload = {
+                    **payload,
+                    "options": {
+                        **payload["options"],
+                        "num_ctx": min(16384, max(8192, cur_ctx * 2)),
+                    },
+                }
+                resp = requests.post(chat_url, json=payload, timeout=1200)
+                continue
+            if "think" in payload:
+                payload = {k: v for k, v in payload.items() if k != "think"}
+                resp = requests.post(chat_url, json=payload, timeout=1200)
+                continue
+            break
         resp.raise_for_status()
     except requests.exceptions.ConnectionError as exc:
         raise RuntimeError(
@@ -62,15 +102,7 @@ def chat_completion(
             "Hãy thử lại hoặc chọn model nhẹ hơn."
         ) from exc
     except requests.exceptions.HTTPError as exc:
-        detail = ""
-        if exc.response is not None:
-            try:
-                err_json = exc.response.json()
-                detail = err_json.get("error", "") if isinstance(err_json, dict) else ""
-            except Exception:
-                detail = ""
-            if not detail:
-                detail = (exc.response.text or "").strip()
+        detail = _extract_ollama_error(exc.response)
         msg = f"Lỗi khi gọi Ollama API: {exc}"
         if detail:
             msg += f" | Chi tiết từ Ollama: {detail}"

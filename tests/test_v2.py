@@ -130,6 +130,21 @@ class TestHorrorStudioV2(unittest.TestCase):
                 llm_client.chat_completion("hello", "bad-model")
             self.assertIn("invalid model name", str(ctx.exception))
 
+        # Test auto-expanding num_ctx on context length 400 error
+        ctx_resp = MagicMock()
+        ctx_resp.status_code = 400
+        ctx_resp.json.return_value = {
+            "error": "the prompt is longer than the context length currently available to the model"
+        }
+        ctx_resp.text = '{"error":"the prompt is longer than the context length currently available to the model"}'
+
+        with patch("llm_client.requests.post", side_effect=[ctx_resp, ok_resp]) as mock_post:
+            result = llm_client.chat_completion("long prompt", "gemma4:12b", num_ctx=4096)
+            self.assertEqual(result, "Xin chào")
+            self.assertEqual(mock_post.call_count, 2)
+            self.assertEqual(mock_post.call_args_list[0].kwargs["json"]["options"]["num_ctx"], 4096)
+            self.assertEqual(mock_post.call_args_list[1].kwargs["json"]["options"]["num_ctx"], 8192)
+
     def test_autosave_and_seed_examples(self):
         import sys
         from unittest.mock import MagicMock
