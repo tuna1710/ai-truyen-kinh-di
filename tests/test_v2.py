@@ -93,6 +93,43 @@ class TestHorrorStudioV2(unittest.TestCase):
             embed_payload = mock_post.call_args.kwargs["json"]
             self.assertEqual(embed_payload["keep_alive"], 0)
 
+    def test_llm_client_400_think_fallback_and_error_detail(self):
+        from unittest.mock import MagicMock, patch
+        import requests
+        import llm_client
+
+        bad_resp = MagicMock()
+        bad_resp.status_code = 400
+        bad_resp.json.return_value = {"error": "model does not support thinking"}
+        bad_resp.text = '{"error":"model does not support thinking"}'
+
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.json.return_value = {"message": {"content": "Xin chào"}}
+        ok_resp.raise_for_status.return_value = None
+
+        with patch("llm_client.requests.post", side_effect=[bad_resp, ok_resp]) as mock_post:
+            result = llm_client.chat_completion("hello", "qwen2.5:7b")
+            self.assertEqual(result, "Xin chào")
+            self.assertEqual(mock_post.call_count, 2)
+            first_payload = mock_post.call_args_list[0].kwargs["json"]
+            second_payload = mock_post.call_args_list[1].kwargs["json"]
+            self.assertIn("think", first_payload)
+            self.assertNotIn("think", second_payload)
+
+        # Test surfacing Ollama error detail on persistent HTTP error
+        err_resp = MagicMock()
+        err_resp.status_code = 400
+        err_resp.json.return_value = {"error": "invalid model name"}
+        err_resp.text = '{"error":"invalid model name"}'
+        http_err = requests.exceptions.HTTPError("400 Client Error: Bad Request", response=err_resp)
+        err_resp.raise_for_status.side_effect = http_err
+
+        with patch("llm_client.requests.post", return_value=err_resp):
+            with self.assertRaises(RuntimeError) as ctx:
+                llm_client.chat_completion("hello", "bad-model")
+            self.assertIn("invalid model name", str(ctx.exception))
+
     def test_autosave_and_seed_examples(self):
         import sys
         from unittest.mock import MagicMock

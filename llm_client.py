@@ -47,6 +47,9 @@ def chat_completion(
 
     try:
         resp = requests.post(chat_url, json=payload, timeout=1200)
+        if resp.status_code == 400 and "think" in payload:
+            fallback_payload = {k: v for k, v in payload.items() if k != "think"}
+            resp = requests.post(chat_url, json=fallback_payload, timeout=1200)
         resp.raise_for_status()
     except requests.exceptions.ConnectionError as exc:
         raise RuntimeError(
@@ -58,6 +61,20 @@ def chat_completion(
             "Quá thời gian chờ phản hồi từ Ollama (timeout 1200s). "
             "Hãy thử lại hoặc chọn model nhẹ hơn."
         ) from exc
+    except requests.exceptions.HTTPError as exc:
+        detail = ""
+        if exc.response is not None:
+            try:
+                err_json = exc.response.json()
+                detail = err_json.get("error", "") if isinstance(err_json, dict) else ""
+            except Exception:
+                detail = ""
+            if not detail:
+                detail = (exc.response.text or "").strip()
+        msg = f"Lỗi khi gọi Ollama API: {exc}"
+        if detail:
+            msg += f" | Chi tiết từ Ollama: {detail}"
+        raise RuntimeError(msg) from exc
     except requests.exceptions.RequestException as exc:
         raise RuntimeError(f"Lỗi khi gọi Ollama API: {exc}") from exc
 
